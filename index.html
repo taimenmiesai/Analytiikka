@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taimenmies – mittaristo</title>
+  <link rel="stylesheet" href="tyyli.css">
+  <script src="asetukset.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="yla">
+    <div>
+      <h1 id="otsikko">Mittaristo</h1>
+      <p id="alaotsikko" class="hiljainen"></p>
+    </div>
+    <div class="yla-oikea">
+      <span id="paivitetty" class="hiljainen"></span>
+      <button id="paivita" type="button">Päivitä tiedot</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="tila" class="tila" role="status">Haetaan blogin tietoja…</div>
+
+    <section id="osio-tunnusluvut" class="ruudukko luvut" hidden></section>
+
+    <section id="osio-tavoitteet" class="kortti" hidden>
+      <h2>Tavoitteet</h2>
+      <div id="tavoitteet" class="tavoitteet"></div>
+    </section>
+
+    <section id="osio-julkaisutahti" class="kortti" hidden>
+      <h2>Julkaisutahti</h2>
+      <p class="hiljainen">Julkaistut kirjoitukset kuukausittain</p>
+      <div class="kaavio"><canvas id="k-tahti" aria-label="Julkaisut kuukausittain"></canvas></div>
+    </section>
+
+    <section id="osio-kavijat" class="kortti" hidden>
+      <h2>Katselukerrat</h2>
+      <p class="hiljainen">Bloggerin tilastoista, syötetty tiedostoon asetukset.js</p>
+      <div id="kavijat-sisalto"></div>
+    </section>
+
+    <div class="ruudukko kaksi">
+      <section id="osio-tunnisteet" class="kortti" hidden>
+        <h2>Suosituimmat aiheet</h2>
+        <p class="hiljainen">Kirjoituksia per tunniste</p>
+        <div class="kaavio korkea"><canvas id="k-tunnisteet" aria-label="Kirjoituksia per tunniste"></canvas></div>
+      </section>
+      <section id="osio-viikonpaivat" class="kortti" hidden>
+        <h2>Julkaisupäivät</h2>
+        <p class="hiljainen">Minä viikonpäivänä kirjoitukset julkaistaan</p>
+        <div class="kaavio korkea"><canvas id="k-viikko" aria-label="Julkaisut viikonpäivittäin"></canvas></div>
+      </section>
+    </div>
+
+    <div class="ruudukko kaksi">
+      <section id="osio-kommentoiduimmat" class="kortti" hidden>
+        <h2>Kommentoiduimmat</h2>
+        <ol id="kommentoiduimmat" class="lista"></ol>
+      </section>
+      <section id="osio-viimeisimmat" class="kortti" hidden>
+        <h2>Viimeisimmät kirjoitukset</h2>
+        <ol id="viimeisimmat" class="lista"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="hiljainen">
+    Tiedot haetaan blogin julkisesta syötteestä. Muokkaa asetuksia tiedostossa <code>asetukset.js</code>.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
