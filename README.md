@@ -21,7 +21,7 @@ Sivu hakee tiedot suoraan blogin julkisesta syötteestä aina kun se avataan, jo
 ## Muokkaaminen
 
 Kaikki muokattava on tiedostossa **`asetukset.js`**: otsikko, pääväri, tavoitteet, kaavioiden pituudet,
-näytettävät osiot (`true` / `false`) ja katselukerrat. Muokkaa tiedostoa suoraan GitHubissa
+näytettävät osiot (`true` / `false`). Muokkaa tiedostoa suoraan GitHubissa
 (kynä-kuvake) ja tallenna, niin mittaristo päivittyy.
 
 ### Kävijätilastot (Google Analytics)
