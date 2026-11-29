@@ -39,21 +39,13 @@ window.ASETUKSET = {
     tavoitteet: true,
     julkaisutahti: true,
     kavijat: true,
+    luetuimmat: true,
+    lahteet: true,
     tunnisteet: true,
     viikonpaivat: true,
     kommentoiduimmat: true,
     viimeisimmat: true,
   },
 
-  /*
-   * KÄVIJÄMÄÄRÄT (valinnainen)
-   * Blogger ei jaa kävijätilastoja julkisesti, joten ne lisätään käsin.
-   * Katso luvut: Blogger → Tilastot (Stats) → Katselukerrat kuukausittain.
-   * Lisää yksi rivi per kuukausi, esim.:
-   *   { kuukausi: "2026-10", katselukerrat: 1840 },
-   */
-  kavijat: [
-    // { kuukausi: "2026-09", katselukerrat: 1520 },
-    // { kuukausi: "2026-10", katselukerrat: 1840 },
-  ],
+  // Kävijätilastot (Google Analytics) ovat tiedostossa kavijadata.js
 };

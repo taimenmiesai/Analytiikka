@@ -145,7 +145,7 @@
 
   function perusAsetukset(vaaka) {
     const teksti2 = tyyli("--teksti-2"), ruudukko = tyyli("--ruudukko");
-    const arvoAkseli = { beginAtZero: true, ticks: { color: teksti2, precision: 0 }, grid: { color: ruudukko }, border: { display: false } };
+    const arvoAkseli = { beginAtZero: true, ticks: { color: teksti2, precision: 0, callback: (v) => muoto.format(v) }, grid: { color: ruudukko }, border: { display: false } };
     const nimiAkseli = { ticks: { color: teksti2, autoSkip: true, maxRotation: 0 }, grid: { display: false }, border: { color: ruudukko } };
     return {
       responsive: true, maintainAspectRatio: false, indexAxis: vaaka ? "y" : "x",
@@ -166,13 +166,19 @@
     });
   }
 
-  function viivat(id, nimet, arvot, yksikko) {
+  function viivat(id, nimet, sarjat, yksikko) {
     if (kaaviot[id]) kaaviot[id].destroy();
     const o = perusAsetukset(false);
-    o.plugins.tooltip.callbacks = { label: (c) => `${muoto.format(c.parsed.y)} ${yksikko}` };
+    o.plugins.legend = { display: sarjat.length > 1, position: "top", align: "start",
+      labels: { color: tyyli("--teksti"), usePointStyle: true, pointStyle: "line", boxWidth: 24 } };
+    o.plugins.tooltip.displayColors = true;
+    o.plugins.tooltip.callbacks = { label: (c) => ` ${c.dataset.label}: ${muoto.format(c.parsed.y)}` };
     kaaviot[id] = new Chart($(id), {
       type: "line",
-      data: { labels: nimet, datasets: [{ data: arvot, borderColor: tyyli("--korostus"), borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: tyyli("--korostus"), tension: 0.25 }] },
+      data: { labels: nimet, datasets: sarjat.map((s) => ({
+        label: s.nimi, data: s.arvot, borderColor: s.vari, backgroundColor: s.vari,
+        borderWidth: 2, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: s.vari, tension: 0.25,
+      })) },
       options: o,
     });
   }
@@ -187,17 +193,68 @@
     pylvas("k-tahti", kkt.map((d) => kkMuoto.format(d)), kkt.map((d) => t.perKk.get(kkAvain(d)) || 0), "kirjoitusta");
   }
 
+  // ---------- Kävijätiedot (kavijadata.js) ----------
+  const GA = window.KAVIJADATA || {};
+  const kkNimi = (avain) => { const [v, k] = avain.split("-").map(Number); return kkMuoto.format(new Date(v, k - 1, 1)); };
+
+  function muutos(nyt, ennen) {
+    if (!ennen) return "";
+    const p = Math.round(((nyt - ennen) / ennen) * 100);
+    return `<span class="muutos ${p >= 0 ? "ylos" : "alas"}">${p >= 0 ? "+" : ""}${p} %</span> vs. vuotta aiemmin`;
+  }
+
   function piirraKavijat() {
-    const rivit = (A.kavijat || []).filter((r) => r && r.kuukausi).sort((a, b) => a.kuukausi.localeCompare(b.kuukausi));
+    const rivit = (GA.kuukausittain || []).filter((r) => r && r.kuukausi).sort((a, b) => a.kuukausi.localeCompare(b.kuukausi));
     const el = $("kavijat-sisalto");
     if (!rivit.length) {
-      el.innerHTML = `<p class="tyhja">Ei vielä lukuja. Avaa Blogger → Tilastot ja kirjoita kuukausien katselukerrat ` +
-        `tiedoston <code>asetukset.js</code> kohtaan <code>kavijat</code>, esim. <code>{ kuukausi: "2026-10", katselukerrat: 1840 }</code>.</p>`;
+      $("kavijat-luvut").innerHTML = "";
+      el.innerHTML = `<p class="tyhja">Ei kävijätietoja. Lisää kuukausittaiset luvut tiedostoon <code>kavijadata.js</code>.</p>`;
       return;
     }
-    el.innerHTML = `<div class="kaavio"><canvas id="k-kavijat" aria-label="Katselukerrat kuukausittain"></canvas></div>`;
-    const nimet = rivit.map((r) => { const [v, k] = r.kuukausi.split("-").map(Number); return kkMuoto.format(new Date(v, k - 1, 1)); });
-    viivat("k-kavijat", nimet, rivit.map((r) => Number(r.katselukerrat) || 0), "katselukertaa");
+    $("kavijat-lahde").textContent = `${GA.lahde || "Google Analytics"} · päivitetty ${pvmMuoto.format(new Date(GA.paivitetty || Date.now()))}`;
+
+    const viim = rivit[rivit.length - 1];
+    const [vv, kk] = viim.kuukausi.split("-");
+    const vuottaAiemmin = rivit.find((r) => r.kuukausi === `${Number(vv) - 1}-${kk}`);
+    const v12 = rivit.slice(-12), e12 = rivit.slice(-24, -12);
+    const summa = (a, k) => a.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+    $("kavijat-luvut").innerHTML = [
+      luku(`Katselukerrat, ${kkNimi(viim.kuukausi)}`, muoto.format(viim.katselukerrat || 0),
+        vuottaAiemmin ? muutos(viim.katselukerrat, vuottaAiemmin.katselukerrat) : ""),
+      luku(`Käyttäjät, ${kkNimi(viim.kuukausi)}`, muoto.format(viim.kayttajat || 0),
+        vuottaAiemmin ? muutos(viim.kayttajat, vuottaAiemmin.kayttajat) : ""),
+      luku("Katselukerrat, 12 kk", muoto.format(summa(v12, "katselukerrat")),
+        e12.length === 12 ? muutos(summa(v12, "katselukerrat"), summa(e12, "katselukerrat")) : ""),
+      luku("Käyttäjät, 12 kk", muoto.format(summa(v12, "kayttajat")), "kuukausilukujen summa"),
+    ].join("");
+
+    el.innerHTML = `<div class="kaavio"><canvas id="k-kavijat" aria-label="Katselukerrat ja käyttäjät kuukausittain"></canvas></div>`;
+    viivat("k-kavijat", rivit.map((r) => kkNimi(r.kuukausi)), [
+      { nimi: "Katselukerrat", arvot: rivit.map((r) => Number(r.katselukerrat) || 0), vari: tyyli("--korostus") },
+      { nimi: "Käyttäjät", arvot: rivit.map((r) => Number(r.kayttajat) || 0), vari: tyyli("--sarja-2") },
+    ]);
+  }
+
+  function piirraLuetuimmat() {
+    const rivit = (GA.luetuimmat || []).slice(0, A.luetuimpia || 10);
+    $("luetuimmat-jakso").textContent = GA.luetuimmatJakso ? `Katselukerrat, ${GA.luetuimmatJakso}` : "";
+    lista("luetuimmat", rivit.map((r) => ({ otsikko: r.otsikko, url: BLOGI + r.polku, katselukerrat: r.katselukerrat })),
+      (p) => muoto.format(p.katselukerrat));
+    return rivit.length > 0;
+  }
+
+  function piirraLahteet() {
+    const rivit = GA.lahteet || [];
+    if (!rivit.length) return false;
+    $("lahteet-jakso").textContent = GA.lahteetJakso ? `Istunnot, ${GA.lahteetJakso}` : "";
+    pylvas("k-lahteet", rivit.map((r) => r.lahde), rivit.map((r) => r.istunnot), "istuntoa", true);
+    return true;
+  }
+
+  function piirraGA() {
+    if (osioPaalla("kavijat")) { nayta("osio-kavijat", true); piirraKavijat(); }
+    if (osioPaalla("luetuimmat")) nayta("osio-luetuimmat", piirraLuetuimmat());
+    if (osioPaalla("lahteet")) { nayta("osio-lahteet", true); if (!piirraLahteet()) nayta("osio-lahteet", false); }
   }
 
   function piirraTunnisteet(t) {
@@ -228,7 +285,6 @@
     if (osioPaalla("tunnusluvut")) { piirraLuvut(t); nayta("osio-tunnusluvut", true); }
     if (osioPaalla("tavoitteet")) nayta("osio-tavoitteet", piirraTavoitteet(t));
     if (osioPaalla("julkaisutahti")) { nayta("osio-julkaisutahti", true); piirraTahti(t); }
-    if (osioPaalla("kavijat")) { nayta("osio-kavijat", true); piirraKavijat(); }
     if (osioPaalla("tunnisteet")) { nayta("osio-tunnisteet", true); if (!piirraTunnisteet(t)) nayta("osio-tunnisteet", false); }
     if (osioPaalla("viikonpaivat")) { nayta("osio-viikonpaivat", true); pylvas("k-viikko", VIIKONPAIVAT, t.perPaiva, "kirjoitusta"); }
     if (osioPaalla("kommentoiduimmat")) {
@@ -263,7 +319,7 @@
 
   $("paivita").addEventListener("click", lataa);
   // Piirrä kaaviot uudelleen, jos vaalea/tumma teema vaihtuu
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => tiedot && piirra(tiedot));
-  if (window.Chart) lataa();
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { piirraGA(); if (tiedot) piirra(tiedot); });
+  if (window.Chart) { piirraGA(); lataa(); }
   else { $("tila").className = "tila virhe"; $("tila").textContent = "Kaaviokirjaston lataus epäonnistui. Tarkista nettiyhteys."; }
 })();

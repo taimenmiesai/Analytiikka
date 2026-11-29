@@ -10,7 +10,9 @@ Sivu hakee tiedot suoraan blogin julkisesta syötteestä aina kun se avataan, jo
 | Tunnusluvut | Kirjoituksia yhteensä, tänä vuonna, keskimäärin kuukaudessa, kommentit, päivät edellisestä julkaisusta |
 | Tavoitteet | Toteuma vs. kuukausi- ja vuositavoite, ja onko tahti aikataulussa |
 | Julkaisutahti | Kirjoitukset kuukausittain (oletuksena 24 kk) |
-| Katselukerrat | Bloggerin tilastoista käsin syötetyt kuukausiluvut |
+| Kävijät | Katselukerrat ja käyttäjät kuukausittain Google Analyticsista, muutos vuotta aiempaan |
+| Luetuimmat kirjoitukset | 10 luetuinta kirjoitusta viimeisen 12 kk ajalta |
+| Mistä lukijat tulevat | Istunnot liikenteen lähteittäin (haku, suora, some…) |
 | Suosituimmat aiheet | Kirjoituksia per tunniste (label) |
 | Julkaisupäivät | Millä viikonpäivällä kirjoitukset julkaistaan |
 | Kommentoiduimmat | Eniten kommentteja keränneet kirjoitukset |
@@ -22,16 +24,13 @@ Kaikki muokattava on tiedostossa **`asetukset.js`**: otsikko, pääväri, tavoit
 näytettävät osiot (`true` / `false`) ja katselukerrat. Muokkaa tiedostoa suoraan GitHubissa
 (kynä-kuvake) ja tallenna, niin mittaristo päivittyy.
 
-### Katselukerrat
+### Kävijätilastot (Google Analytics)
 
-Blogger ei jaa kävijätilastoja julkisesti, joten ne lisätään käsin:
-Blogger → **Tilastot** → katso kuukauden katselukerrat → lisää rivi `asetukset.js`-tiedoston kohtaan `kavijat`:
+Kävijäluvut ovat tiedostossa **`kavijadata.js`**. Ne haetaan Google Analytics 4:stä Porter Metricsin kautta
+(pyydä Claudea päivittämään luvut). Tiedostoa voi muokata myös käsin: yksi rivi per kuukausi, esim.
 
 ```js
-kavijat: [
-  { kuukausi: "2026-10", katselukerrat: 1840 },
-  { kuukausi: "2026-11", katselukerrat: 2105 },
-],
+{ kuukausi: "2026-12", katselukerrat: 5200, kayttajat: 4100, istunnot: 4600 },
 ```
 
 ## Käyttöönotto
@@ -43,6 +42,7 @@ kavijat: [
 ## Tiedostot
 
 - `asetukset.js` – asetukset (muokkaa tätä)
+- `kavijadata.js` – Google Analyticsin kävijäluvut
 - `index.html` – sivun rakenne
 - `app.js` – tietojen haku ja kaaviot
 - `tyyli.css` – ulkoasu (vaalea ja tumma teema)

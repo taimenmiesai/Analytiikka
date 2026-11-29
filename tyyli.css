@@ -7,6 +7,7 @@
   --teksti-2: #666666;
   --ruudukko: #ececec;
   --korostus: #257de0;
+  --sarja-2: #f47230;
   --hyva: #008a17;
   --varoitus: #b36b00;
 }
@@ -20,6 +21,7 @@
     --teksti-2: #9c9c9c;
     --ruudukko: #2a2a2a;
     --hyva: #0aac23;
+    --sarja-2: #e76624;
     --varoitus: #e0a030;
   }
 }
@@ -32,6 +34,7 @@
   --teksti-2: #9c9c9c;
   --ruudukko: #2a2a2a;
   --hyva: #0aac23;
+  --sarja-2: #e76624;
   --varoitus: #e0a030;
 }
 
@@ -64,7 +67,7 @@ button:disabled { opacity: .6; cursor: default; }
 main { display: grid; gap: 16px; }
 .ruudukko { display: grid; gap: 16px; }
 .ruudukko.kaksi { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.luvut { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.luvut { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
 .kortti, .luku {
   background: var(--pinta);
@@ -108,3 +111,11 @@ main { display: grid; gap: 16px; }
 footer { padding-top: 24px; padding-bottom: 32px; }
 footer.hiljainen { margin: 0 auto; }
 #paivitetty:empty { display: none; }
+.luvut.sisa { margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.luvut.sisa .luku { padding: 12px; }
+.muutos.ylos { color: var(--hyva); }
+.muutos.alas { color: var(--varoitus); }
+@media (max-width: 480px) {
+  .luku .arvo { font-size: 22px; }
+  .kortti { padding: 14px; }
+}

@@ -6,6 +6,7 @@
   <title>Taimenmies – mittaristo</title>
   <link rel="stylesheet" href="tyyli.css">
   <script src="asetukset.js"></script>
+  <script src="kavijadata.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -37,10 +38,24 @@
     </section>
 
     <section id="osio-kavijat" class="kortti" hidden>
-      <h2>Katselukerrat</h2>
-      <p class="hiljainen">Bloggerin tilastoista, syötetty tiedostoon asetukset.js</p>
+      <h2>Kävijät</h2>
+      <p id="kavijat-lahde" class="hiljainen"></p>
+      <div id="kavijat-luvut" class="ruudukko luvut sisa"></div>
       <div id="kavijat-sisalto"></div>
     </section>
+
+    <div class="ruudukko kaksi">
+      <section id="osio-luetuimmat" class="kortti" hidden>
+        <h2>Luetuimmat kirjoitukset</h2>
+        <p id="luetuimmat-jakso" class="hiljainen"></p>
+        <ol id="luetuimmat" class="lista"></ol>
+      </section>
+      <section id="osio-lahteet" class="kortti" hidden>
+        <h2>Mistä lukijat tulevat</h2>
+        <p id="lahteet-jakso" class="hiljainen"></p>
+        <div class="kaavio korkea"><canvas id="k-lahteet" aria-label="Istunnot liikenteen lähteittäin"></canvas></div>
+      </section>
+    </div>
 
     <div class="ruudukko kaksi">
       <section id="osio-tunnisteet" class="kortti" hidden>
@@ -68,7 +83,7 @@
   </main>
 
   <footer class="hiljainen">
-    Tiedot haetaan blogin julkisesta syötteestä. Muokkaa asetuksia tiedostossa <code>asetukset.js</code>.
+    Julkaisutiedot haetaan blogin julkisesta syötteestä, kävijätiedot Google Analyticsista (<code>kavijadata.js</code>). Muokkaa asetuksia tiedostossa <code>asetukset.js</code>.
   </footer>
 
   <script src="app.js"></script>
